@@ -180,6 +180,9 @@ A typical execution begins with the user describing the wedding they want.
 User Wedding Request
         |
         v
+Intake: Ask Follow-Up Questions for Missing Details
+        |
+        v
 Extract Planning Requirements
         |
         v
@@ -203,6 +206,37 @@ Research Relevant Information
 ```
 
 The final response combines the research into a useful plan while clearly identifying information that is uncertain, estimated, or requires direct confirmation.
+
+---
+
+## ❓ Intake: Asking Follow-Up Questions First
+
+Before any agent runs, an intake step (`agents/intake.py`) checks the request for the 4 details the planner needs: **location, date, guest count, and total budget**.
+
+- If a detail is missing, it asks one follow-up question per missing detail (up to 4) and adds each answer to the request.
+- It also checks for edge cases. If the budget works out to less than $100 per guest, it asks whether to cut the guest list, raise the budget, or look for low-cost options before planning.
+- If you skip a question, it gives you one more chance. After that, the planner runs anyway and is told to label each assumption clearly in the plan instead of guessing silently.
+
+The intake step is plain Python with no API calls, so it's instant, free, and fully tested:
+
+```bash
+pip install pytest
+pytest -q tests
+```
+
+Example:
+
+```text
+Wedding request: Help me plan a rustic wedding.
+Which city or area should the wedding be in?
+> Boston
+When is the wedding? A date, month, or season is fine.
+> October 2027
+About how many guests are you expecting?
+> 90
+What is your total budget, in dollars?
+> $35,000
+```
 
 ---
 
@@ -353,7 +387,7 @@ Wedding request: Plan a wedding for 120 guests in New York City
 with a total budget of $40,000...
 ```
 
-The agents will research the request and produce a consolidated wedding plan.
+If the request is missing the location, date, guest count, or budget, the planner asks for them first (see [Intake](#-intake-asking-follow-up-questions-first)). The agents then research the request and produce a consolidated wedding plan.
 
 ---
 

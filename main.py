@@ -1,6 +1,7 @@
 import asyncio
 import os
 from dotenv import load_dotenv
+from agents.intake import gather_details
 from agents.planning_agent import planner_agent
 
 load_dotenv()
@@ -25,6 +26,9 @@ async def main():
 
         if query.lower() == "exit":
             break
+
+        # Ask follow-up questions for any missing details before the agents run.
+        query = gather_details(query)
 
         try:
             response = await planner_agent.ainvoke({
